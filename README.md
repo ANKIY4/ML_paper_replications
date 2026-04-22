@@ -41,26 +41,37 @@ The implemented network follows a VGG-like pattern with **small 3x3 kernels**, s
 
 ## Mathematical Foundations (Forward Prop + Backprop)
 
-This section uses GitHub-supported LaTeX: inline `$...$` and block `$$...$$`.
-
 ### 1) Tensor Shapes Through the Network
 
-- $X_0 \in \mathbb{R}^{N \times 3 \times 32 \times 32}$
-- $X_1 \in \mathbb{R}^{N \times 64 \times 16 \times 16}$
-- $X_2 \in \mathbb{R}^{N \times 128 \times 8 \times 8}$
-- $X_3 \in \mathbb{R}^{N \times 256 \times 4 \times 4}$
-- $X_4 \in \mathbb{R}^{N \times 512 \times 2 \times 2}$
-- $X_5 \in \mathbb{R}^{N \times 512 \times 1 \times 1}$
-- $F \in \mathbb{R}^{N \times 512}$
-- $Z \in \mathbb{R}^{N \times 10}$
+```math
+X_0 \in \mathbb{R}^{N \times 3 \times 32 \times 32}
+```
+```math
+X_1 \in \mathbb{R}^{N \times 64 \times 16 \times 16}
+```
+```math
+X_2 \in \mathbb{R}^{N \times 128 \times 8 \times 8}
+```
+```math
+X_3 \in \mathbb{R}^{N \times 256 \times 4 \times 4}
+```
+```math
+X_4 \in \mathbb{R}^{N \times 512 \times 2 \times 2}
+```
+```math
+X_5 \in \mathbb{R}^{N \times 512 \times 1 \times 1}
+```
+```math
+F \in \mathbb{R}^{N \times 512}, \qquad Z \in \mathbb{R}^{N \times 10}
+```
 
 ---
 
 ### 2) Forward Propagation Formulas
 
-**Convolution ($k=3$, stride $S=1$, padding $P=1$):**
+**Convolution** ( $k=3$, stride $S=1$, padding $P=1$ ):
 
-$$
+```math
 z^{(l)}_{n,o,i,j}
 =
 \sum_{c=1}^{C_{\text{in}}}
@@ -68,69 +79,69 @@ z^{(l)}_{n,o,i,j}
 \sum_{v=1}^{k}
 W^{(l)}_{o,c,u,v}\,x^{(l-1)}_{n,c,i+u,j+v}
 + b^{(l)}_o
-$$
+```
 
 Output spatial size:
 
-$$
+```math
 H_{\text{out}}=\left\lfloor\frac{H_{\text{in}}+2P-K}{S}\right\rfloor+1,
 \quad
 W_{\text{out}}=\left\lfloor\frac{W_{\text{in}}+2P-K}{S}\right\rfloor+1
-$$
+```
 
-**BatchNorm (per channel):**
+**BatchNorm** (per channel):
 
-$$
+```math
 \mu_c=\frac{1}{m}\sum_{i=1}^{m}z_{i,c},
 \qquad
 \sigma_c^2=\frac{1}{m}\sum_{i=1}^{m}(z_{i,c}-\mu_c)^2
-$$
+```
 
-$$
+```math
 \hat{z}_{i,c}=\frac{z_{i,c}-\mu_c}{\sqrt{\sigma_c^2+\epsilon}},
 \qquad
 y_{i,c}=\gamma_c\hat{z}_{i,c}+\beta_c
-$$
+```
 
 **ReLU:**
 
-$$
+```math
 \mathrm{ReLU}(x)=\max(0,x)
-$$
+```
 
-**MaxPool ($2\times2$, stride 2):**
+**MaxPool** ( $2\times2$, stride 2 ):
 
-$$
+```math
 y_{n,c,i,j}
 =
 \max_{(u,v)\in\Omega_{i,j}}x_{n,c,u,v}
-$$
+```
 
 **Dense layers:**
 
-$$
+```math
 a^{(1)}_n=W_1f_n+b_1,\qquad
 h^{(1)}_n=\mathrm{ReLU}(a^{(1)}_n)
-$$
+```
 
-$$
+```math
 a^{(2)}_n=W_2h^{(1)}_n+b_2,\qquad
 h^{(2)}_n=\mathrm{ReLU}(a^{(2)}_n)
-$$
+```
 
-$$
+```math
 z_n=W_3h^{(2)}_n+b_3
-$$
+```
 
-with $W_1,W_2\in\mathbb{R}^{512\times512}$, $b_1,b_2\in\mathbb{R}^{512}$, $W_3\in\mathbb{R}^{10\times512}$, $b_3\in\mathbb{R}^{10}$.
+where $W_1,W_2\in\mathbb{R}^{512\times512}$, $b_1,b_2\in\mathbb{R}^{512}$, $W_3\in\mathbb{R}^{10\times512}$, $b_3\in\mathbb{R}^{10}$.
 
 **Softmax:**
 
-$$
+```math
 p_{n,k}
 =
 \frac{e^{z_{n,k}}}{\sum_{j=1}^{10}e^{z_{n,j}}}
-$$
+```
 
 ---
 
@@ -138,11 +149,11 @@ $$
 
 Cross-entropy over mini-batch:
 
-$$
+```math
 \mathcal{L}
 =
 -\frac{1}{N}\sum_{n=1}^{N}\sum_{k=1}^{10}y_{n,k}\log p_{n,k}
-$$
+```
 
 ---
 
@@ -150,17 +161,17 @@ $$
 
 **Output gradient (softmax + CE):**
 
-$$
+```math
 \delta^{(3)}_n
 =
 \frac{\partial\mathcal{L}}{\partial z_n}
 =
 p_n-y_n
-$$
+```
 
 **Gradients for output layer:**
 
-$$
+```math
 \frac{\partial\mathcal{L}}{\partial W_3}
 =
 \frac{1}{N}\sum_{n=1}^{N}\delta^{(3)}_n(h^{(2)}_n)^\top,
@@ -168,17 +179,17 @@ $$
 \frac{\partial\mathcal{L}}{\partial b_3}
 =
 \frac{1}{N}\sum_{n=1}^{N}\delta^{(3)}_n
-$$
+```
 
 **Backprop through dense layer 2:**
 
-$$
+```math
 \delta^{(2)}_n
 =
 \left(W_3^\top\delta^{(3)}_n\right)\odot\mathbf{1}\!\left[a^{(2)}_n>0\right]
-$$
+```
 
-$$
+```math
 \frac{\partial\mathcal{L}}{\partial W_2}
 =
 \frac{1}{N}\sum_{n=1}^{N}\delta^{(2)}_n(h^{(1)}_n)^\top,
@@ -186,17 +197,17 @@ $$
 \frac{\partial\mathcal{L}}{\partial b_2}
 =
 \frac{1}{N}\sum_{n=1}^{N}\delta^{(2)}_n
-$$
+```
 
 **Backprop through dense layer 1:**
 
-$$
+```math
 \delta^{(1)}_n
 =
-\left(W_2^\top\delta^{(2)}_n\right)\odot\mathbf{1}\!\left[a^{(1)}_n>0\right]
-$$
+\left(W_2^\top\delta^{(1)}_n\right)\odot\mathbf{1}\!\left[a^{(1)}_n>0\right]
+```
 
-$$
+```math
 \frac{\partial\mathcal{L}}{\partial W_1}
 =
 \frac{1}{N}\sum_{n=1}^{N}\delta^{(1)}_n f_n^\top,
@@ -204,53 +215,53 @@ $$
 \frac{\partial\mathcal{L}}{\partial b_1}
 =
 \frac{1}{N}\sum_{n=1}^{N}\delta^{(1)}_n
-$$
+```
 
 **Conv stack (conceptual):**
 
-$$
+```math
 \frac{\partial\mathcal{L}}{\partial W}=\sum_n x_n * \delta_n,
 \qquad
 \frac{\partial\mathcal{L}}{\partial b}=\sum_n\delta_n,
 \qquad
 \frac{\partial\mathcal{L}}{\partial x}=\delta * \mathrm{rot180}(W)
-$$
+```
 
 ---
 
 ### 5) Dense-Layer Parameter Formula
 
-$$
+```math
 \#\theta_{\text{dense}}
 =
 (512\cdot512+512)
 +(512\cdot512+512)
 +(10\cdot512+10)
-$$
+```
 
-$$
-=262,656+262,656+5,130=530,442
-$$
+```math
+=262{,}656+262{,}656+5{,}130=530{,}442
+```
 
 ---
 
 ### 6) Adam Update Formula
 
-$$
+```math
 m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,
 \qquad
 v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2
-$$
+```
 
-$$
+```math
 \hat{m}_t=\frac{m_t}{1-\beta_1^t},
 \qquad
 \hat{v}_t=\frac{v_t}{1-\beta_2^t}
-$$
+```
 
-$$
+```math
 \theta_t=\theta_{t-1}-\alpha\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}
-$$
+```
 
 ---
 
