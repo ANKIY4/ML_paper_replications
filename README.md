@@ -86,7 +86,7 @@ $$\theta_t = \theta_{t-1} - \alpha \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsil
 
 ### Dense-Layer Parameter Count
 
-$$\#\theta_{\text{dense}} = \underbrace{(512 \times 512 + 512)}_{\text{FC}_1} + \underbrace{(512 \times 512 + 512)}_{\text{FC}_2} + \underbrace{(10 \times 512 + 10)}_{\text{FC}_3} = 530{,}442$$
+$$|\theta_{\text{dense}}| = \underbrace{(512 \times 512 + 512)}_{\text{FC}_1} + \underbrace{(512 \times 512 + 512)}_{\text{FC}_2} + \underbrace{(10 \times 512 + 10)}_{\text{FC}_3} = 530{,}442$$
 
 ---
 
